@@ -1,0 +1,25 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# IDE settings
+.vscode/
+.idea/
+.DS_Store
+
+# RAG Profiler Outputs (Don't track reports or heavy data)
+*.html
+*.json
+*.txt
+*.docx
+!requirements.txt
+!README.md
+!LICENSE
+!queries.txt

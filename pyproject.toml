@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-corpus-profiler"
+version = "0.1.0"
+description = "Automated audit and semantic profiling for RAG knowledge bases."
+readme = "README.md"
+authors = [
+  { name = "Muhammad Aashir Irshad", email = "aashirpersonal@gmail.com" },
+]
+license = { text = "MIT" }
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "pandas",
+    "sentence-transformers",  # For semantic density
+    "scikit-learn",           # For clustering/dimensionality reduction
+    "pydantic>=2.0",          # For strict data validation
+    "tqdm",                   # Progress bars
+    "jinja2"                  # For generating the HTML report
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "black",
+    "isort",
+    "mypy"
+]
+
+[project.urls]
+Homepage = "https://github.com/aashirpersonal/rag-corpus-profiler"

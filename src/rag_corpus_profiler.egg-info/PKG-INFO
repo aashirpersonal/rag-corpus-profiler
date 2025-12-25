@@ -1,0 +1,25 @@
+Metadata-Version: 2.4
+Name: rag-corpus-profiler
+Version: 0.1.0
+Summary: Automated audit and semantic profiling for RAG knowledge bases.
+Author-email: Muhammad Aashir Irshad <aashirpersonal@gmail.com>
+License: MIT
+Project-URL: Homepage, https://github.com/aashirpersonal/rag-corpus-profiler
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: Developers
+Classifier: Programming Language :: Python :: 3
+Classifier: Topic :: Scientific/Engineering :: Artificial Intelligence
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Requires-Dist: numpy
+Requires-Dist: pandas
+Requires-Dist: sentence-transformers
+Requires-Dist: scikit-learn
+Requires-Dist: pydantic>=2.0
+Requires-Dist: tqdm
+Requires-Dist: jinja2
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: black; extra == "dev"
+Requires-Dist: isort; extra == "dev"
+Requires-Dist: mypy; extra == "dev"

@@ -1,0 +1,202 @@
+import pandas as pd
+from jinja2 import Template
+import os
+from typing import List, Dict
+
+class ReportGenerator:
+    def __init__(self, df: pd.DataFrame, coverage_data: List[Dict] = None):
+        # 1. SORTING LOGIC: PII > Gaps > Duplicates > Low Quality
+        severity_map = {'SENSITIVE': 0, 'GAP': 1, 'DUPLICATE': 2, 'LOW_QUALITY': 3, 'OK': 4}
+        
+        self.df = df.copy()
+        self.df['severity_rank'] = self.df['status'].map(severity_map).fillna(4)
+        self.df = self.df.sort_values(by=['severity_rank', 'quality_score'], ascending=[True, True])
+        
+        self.coverage_data = coverage_data or [] 
+
+        # 2. ROI STATS
+        total_tokens = self.df['token_count'].sum()
+        dup_tokens = self.df[self.df['status'] == 'DUPLICATE']['token_count'].sum()
+        savings_pct = (dup_tokens / total_tokens * 100) if total_tokens > 0 else 0
+        
+        # 3. STATS DICT (ALL metrics included)
+        self.stats = {
+            "total_docs": len(df),
+            "duplicates": len(df[df['status'] == 'DUPLICATE']),
+            "sensitive": len(df[df['status'] == 'SENSITIVE']),
+            "low_quality": len(df[df['status'] == 'LOW_QUALITY']),
+            "avg_quality": round(df['quality_score'].mean(), 2) if not df.empty else 0,
+            "total_tokens": f"{total_tokens:,}",
+            "wasted_tokens": f"{dup_tokens:,}",
+            "savings_pct": f"{savings_pct:.1f}%",
+            "coverage_gaps": len([x for x in self.coverage_data if x['status'] == 'GAP'])
+        }
+
+    def generate(self, filename: str = "rag_profile_report.html"):
+        records = self.df.to_dict(orient="records")
+        
+        template_html = """
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>RAG Corpus Profile</title>
+            <meta charset="utf-8">
+            <style>
+                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; color: #334155; margin: 0; padding: 40px; }
+                .container { max_width: 1100px; margin: 0 auto; }
+                .header { margin-bottom: 30px; border-left: 6px solid #6366f1; padding-left: 20px; }
+                h1 { margin: 0; color: #1e293b; font-size: 28px; font-weight: 800; }
+                .subtitle { color: #64748b; font-size: 16px; margin-top: 5px; }
+
+                /* Stats Grid */
+                .stats-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+                .section-label { margin-top: 40px; margin-bottom: 10px; color: #475569; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+                
+                .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); text-align: center; border: 1px solid #e2e8f0; }
+                .metric { font-size: 28px; font-weight: 800; color: #6366f1; display: block; margin-bottom: 5px; }
+                .label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+                
+                .table-container { background: #fff; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); overflow: hidden; border: 1px solid #e2e8f0; }
+                table { width: 100%; border-collapse: collapse; }
+                th { background: #f1f5f9; text-align: left; padding: 16px 24px; font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e2e8f0; }
+                td { padding: 16px 24px; border-bottom: 1px solid #f1f5f9; font-size: 14px; color: #334155; vertical-align: middle; }
+                
+                .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block; min-width: 85px; text-align: center; }
+                .badge-ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+                .badge-dup { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+                .badge-sensitive { background: #450a0a; color: #fff; border: 1px solid #450a0a; }
+                .badge-gap { background: #7f1d1d; color: #fff; border: 1px solid #7f1d1d; } 
+                .badge-covered { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+                .badge-low { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+
+                .content-cell { max-width: 400px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #64748b; font-family: 'Menlo', monospace; font-size: 12px; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>RAG Corpus Health Report</h1>
+                    <div class="subtitle">Generated by rag-corpus-profiler • {{ stats.total_docs }} Chunks Processed</div>
+                </div>
+
+                <div class="section-label">Corpus Health</div>
+                <div class="stats-container">
+                    <div class="card">
+                        <span class="metric" style="color: {{ '#b91c1c' if stats.sensitive > 0 else '#22c55e' }}">{{ stats.sensitive }}</span>
+                        <span class="label">PII Risk</span>
+                    </div>
+                    <div class="card">
+                        <span class="metric" style="color: {{ '#ef4444' if stats.duplicates > 0 else '#22c55e' }}">{{ stats.duplicates }}</span>
+                        <span class="label">Duplicates</span>
+                    </div>
+                     <div class="card">
+                        <span class="metric" style="color: {{ '#ef4444' if stats.coverage_gaps > 0 else '#22c55e' }}">{{ stats.coverage_gaps }}</span>
+                        <span class="label">Coverage Gaps</span>
+                    </div>
+                     <div class="card">
+                        <span class="metric">{{ stats.low_quality }}</span>
+                        <span class="label">Low Quality</span>
+                    </div>
+                </div>
+
+                <div class="section-label">ROI & Savings</div>
+                <div class="stats-container">
+                    <div class="card">
+                        <span class="metric">{{ stats.total_tokens }}</span>
+                        <span class="label">Total Tokens</span>
+                    </div>
+                     <div class="card">
+                        <span class="metric" style="color: #6366f1">{{ stats.wasted_tokens }}</span>
+                        <span class="label">Wasted Tokens</span>
+                    </div>
+                     <div class="card">
+                        <span class="metric" style="color: #16a34a">{{ stats.savings_pct }}</span>
+                        <span class="label">Est. Savings</span>
+                    </div>
+                     <div class="card">
+                        <span class="metric">{{ stats.avg_quality }}</span>
+                        <span class="label">Avg Quality Score</span>
+                    </div>
+                </div>
+
+                {% if coverage_rows %}
+                <div class="section-label">Coverage Gap Analysis (User Queries)</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User Query Intent</th>
+                                <th style="width: 120px;">Match Score</th>
+                                <th style="width: 120px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in coverage_rows %}
+                            <tr>
+                                <td style="font-weight: 500; color: #334155;">{{ row.query }}</td>
+                                <td>
+                                    <span style="font-weight: bold; color: {{ '#dc2626' if row.status == 'GAP' else '#16a34a' }}">
+                                        {{ row.best_score }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {{ 'badge-gap' if row.status == 'GAP' else 'badge-covered' }}">
+                                        {{ row.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                <div class="section-label">Detailed Audit (Sorted by Severity)</div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">ID</th>
+                                <th style="width: 120px;">Status</th>
+                                <th style="width: 80px;">Toks</th>
+                                <th style="width: 100px;">Dup Of</th>
+                                <th>Content Preview</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                            <tr>
+                                <td style="font-weight: 600; color: #0f172a;">{{ row.id }}</td>
+                                <td>
+                                    {% if row.status == 'DUPLICATE' %}
+                                        <span class="badge badge-dup">DUPLICATE</span>
+                                    {% elif row.status == 'SENSITIVE' %}
+                                        <span class="badge badge-sensitive">SENSITIVE</span>
+                                    {% elif row.status == 'LOW_QUALITY' %}
+                                        <span class="badge badge-low">LOW QUALITY</span>
+                                    {% else %}
+                                        <span class="badge badge-ok">OK</span>
+                                    {% endif %}
+                                </td>
+                                <td style="font-family: monospace;">{{ row.token_count }}</td>
+                                <td style="color: #94a3b8; font-style: italic;">{{ row.duplicate_of or '-' }}</td>
+                                <td class="content-cell" title="{{ row.content }}">{{ row.content }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p style="text-align: center; margin-top: 40px; color: #cbd5e1; font-size: 12px;">Generated via rag-corpus-profiler</p>
+            </div>
+        </body>
+        </html>
+        """
+        
+        template = Template(template_html)
+        html_out = template.render(stats=self.stats, rows=records, coverage_rows=self.coverage_data)
+        
+        output_path = os.path.abspath(filename)
+        with open(output_path, "w", encoding="utf-8") as f:
+            f.write(html_out)
+        
+        print(f"📄 Report generated: {output_path}")

@@ -1,0 +1,13 @@
+numpy
+pandas
+sentence-transformers
+scikit-learn
+pydantic>=2.0
+tqdm
+jinja2
+
+[dev]
+pytest
+black
+isort
+mypy

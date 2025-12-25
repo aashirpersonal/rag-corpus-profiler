@@ -1,0 +1,9 @@
+README.md
+pyproject.toml
+src/rag_corpus_profiler/__init__.py
+src/rag_corpus_profiler/profiler.py
+src/rag_corpus_profiler.egg-info/PKG-INFO
+src/rag_corpus_profiler.egg-info/SOURCES.txt
+src/rag_corpus_profiler.egg-info/dependency_links.txt
+src/rag_corpus_profiler.egg-info/requires.txt
+src/rag_corpus_profiler.egg-info/top_level.txt

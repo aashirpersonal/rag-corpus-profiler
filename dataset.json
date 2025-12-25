@@ -1,0 +1,85 @@
+[
+  {
+    "id": "doc_100",
+    "content": "Employees are entitled to 25 days of annual leave plus bank holidays.",
+    "metadata": {
+      "source": "wiki",
+      "author": "admin"
+    }
+  },
+  {
+    "id": "doc_101",
+    "content": "The remote work policy allows for 2 days of WFH per week pending manager approval.",
+    "metadata": {
+      "source": "wiki",
+      "author": "admin"
+    }
+  },
+  {
+    "id": "doc_102",
+    "content": "Expenses must be submitted by the 25th of each month using the SAP portal.",
+    "metadata": {
+      "source": "wiki",
+      "author": "admin"
+    }
+  },
+  {
+    "id": "doc_103",
+    "content": "The GET /users API endpoint returns a paginated list of user objects.",
+    "metadata": {
+      "source": "wiki",
+      "author": "admin"
+    }
+  },
+  {
+    "id": "doc_104",
+    "content": "To reset the production database, run 'drop tables' - use with extreme caution.",
+    "metadata": {
+      "source": "wiki",
+      "author": "admin"
+    }
+  },
+  {
+    "id": "doc_105",
+    "content": "Machine learning models are deployed to AWS SageMaker using the CI/CD pipeline.",
+    "metadata": {
+      "source": "wiki",
+      "author": "admin"
+    }
+  },
+  {
+    "id": "doc_SECRET_01",
+    "content": "Use AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE and SECRET=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY to deploy.",
+    "metadata": {
+      "source": "slack_dump"
+    }
+  },
+  {
+    "id": "doc_SECRET_02",
+    "content": "Contact the CEO directly at steve.jobs@apple-dummy.com for urgent issues.",
+    "metadata": {
+      "source": "slack_dump"
+    }
+  },
+  {
+    "id": "doc_DUP_01",
+    "content": "Employees are entitled to 25 days of annual leave plus bank holidays.",
+    "metadata": {
+      "source": "employee_handbook_v2"
+    }
+  },
+  {
+    "id": "doc_DUP_02",
+    "content": "Employees are entitled to twenty-five days of annual leave plus bank holidays.",
+    "metadata": {
+      "source": "old_handbook"
+    }
+  },
+  {
+    "id": "doc_TRASH_01",
+    "content": "Page 1 of 5",
+    "metadata": {
+      "source": "pdf_scrape"
+    }
+  }
+]
